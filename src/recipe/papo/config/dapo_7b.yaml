@@ -1,0 +1,93 @@
+defaults:
+  - ppo_trainer
+  - _self_
+
+data:
+  root: data
+  train_files:
+    - ${data.root}/dapo14k/train_processed.parquet
+  val_files:
+    - ${data.root}/aime2024/test.parquet
+    - ${data.root}/aime2025/test.parquet
+    - ${data.root}/amc23/test.parquet
+    - ${data.root}/minerva/test.parquet
+    - ${data.root}/olympiadbench/test.parquet
+    - ${data.root}/math500/test.parquet
+  max_prompt_length: 1024
+  max_response_length: 8192
+  gen_batch_size: 256
+  train_batch_size: 128
+  val_batch_size: 2048
+
+actor_rollout_ref:
+  model:
+    path: Qwen/Qwen2.5-7B
+    use_remove_padding: true
+    enable_gradient_checkpointing: true
+  actor:
+    ppo_mini_batch_size: 32
+    ppo_micro_batch_size_per_gpu: 1
+    use_dynamic_bsz: true
+    ppo_max_token_len_per_gpu: 48000
+    clip_ratio_low: 0.2
+    clip_ratio_high: 0.28
+    loss_agg_mode: token-mean
+    entropy_coeff: 0
+    entropy_topk: 2048
+    use_kl_loss: false
+    kl_loss_coef: 0
+    optim:
+      lr: 1.0e-6
+    fsdp_config:
+      model_dtype: bf16
+      param_offload: true
+      optimizer_offload: true
+  ref:
+    fsdp_config:
+      model_dtype: bf16
+      param_offload: true
+    log_prob_max_token_len_per_gpu: 64000
+  rollout:
+    name: vllm
+    temperature: 1.0
+    top_p: 1.0
+    n: 8
+    tensor_model_parallel_size: 1
+    gpu_memory_utilization: 0.8
+    enforce_eager: false
+    free_cache_engine: false
+    max_num_batched_tokens: 49152
+    log_prob_max_token_len_per_gpu: 64000
+    val_kwargs:
+      do_sample: true
+      temperature: 0.8
+      n: 8
+
+algorithm:
+  adv_estimator: grpo
+  use_kl_in_reward: false
+  kl_ctrl:
+    kl_coef: 0.0
+
+trainer:
+  project_name: PAPO
+  experiment_name: qwen25-7b-dapo
+  output_root: outputs
+  default_local_dir: ${trainer.output_root}/${trainer.project_name}/${trainer.experiment_name}
+  rollout_data_dir: ${trainer.default_local_dir}/rollout_data
+  validation_data_dir: ${trainer.default_local_dir}/validation_data
+  nnodes: 2
+  n_gpus_per_node: 8
+  total_epochs: 12
+  val_before_train: false
+  test_freq: 10
+  save_freq: 20
+  debug_options:
+    dump_entropy_tensors: false
+  use_balanced_sample: true
+  max_gen_repeats: 1
+  pos_ratio: 0.5
+  entropy_mask:
+    enable: true
+    policy: vanilla
+    apply_to_response_mask: true

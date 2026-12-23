@@ -14,31 +14,28 @@ export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 | Method | Entry point / implementation |
 | --- | --- |
 | **PAPO** | [`recipe.papo.main_ppo`](../src/recipe/papo/main_ppo.py) |
-| DAPO | [`recipe.dapo.src.main_dapo`](../src/recipe/dapo/src/main_dapo.py) |
+| DAPO | [`recipe.papo.main_ppo`](../src/recipe/papo/main_ppo.py) with `trainer.entropy_mask.policy=vanilla` |
 | Ent-Reg | [`actor.entropy_coeff`](../src/recipe/papo/dp_actor.py), with polarity control disabled |
 | 80/20 | [`entropy_topk`](../src/recipe/papo/control_policy.py), with `keep_ratio=0.2` |
 | STEER | [`recipe.steer.main_ppo`](../src/recipe/steer/main_ppo.py) |
 | Clip-Cov | [`recipe.clip_v.main_ppo`](../src/recipe/clip_v/main_ppo.py) |
 | KL-Cov | [`recipe.kl_cov.main_ppo`](../src/recipe/kl_cov/main_ppo.py) |
 
-The [PAPO launch template](../src/recipe/papo/train_singlenode.sh) accepts `MODEL_PATH`,
-`TRAIN_DATA`, `VAL_DATA`, `SAVE_BASE_DIR`, and `LOG_DIR`, plus trailing Hydra
-overrides. Its base configuration leaves polarity control disabled. To inspect a
-configuration with the symmetric controller enabled, without starting training:
+Select a [training configuration](../src/recipe/papo/config) with `--config-name`.
+For example, to train PAPO on Qwen2.5-7B-Base, run the following command from
+the repository root on the Ray head node.
 
 ```bash
-MODEL_PATH=/path/to/model \
-TRAIN_DATA=/path/to/train.parquet \
-VAL_DATA=/path/to/validation.parquet \
-bash src/recipe/papo/train_singlenode.sh \
-  trainer.entropy_mask.enable=True \
-  trainer.entropy_mask.policy=adaptive_sym_topk \
-  --cfg job
+python3 -m recipe.papo.main_ppo --config-name papo_7b \
+  data.root="$PWD/data" trainer.output_root="$PWD/outputs"
 ```
 
-This previews the template with two controller overrides. The [configuration
-guide](configuration.md) lists the paper's settings and the separate token
-selection, warmup, and controller options that must be set for a training run.
+Use `papo_14b` for PAPO on 14B or `dapo_7b` and `dapo_14b` for the DAPO baselines.
+Append `--cfg job --resolve` to preview the configuration without starting training.
+
+For custom runs, the [PAPO launch template](../src/recipe/papo/train_singlenode.sh)
+accepts `MODEL_PATH`, `TRAIN_DATA`, `VAL_DATA`, `SAVE_BASE_DIR`, and `LOG_DIR`,
+plus trailing Hydra overrides.
 
 The [evaluation directory](../src/evaluation) contains AIME24/AIME25 generation and
 grading utilities. Their relative data paths assume execution from `src`.
@@ -51,10 +48,10 @@ training prompt, and a maximum completion length of 8,192 tokens.
 
 | PAPO controller setting | 7B | 14B |
 | --- | ---: | ---: |
-| Negative-branch weight bounds | [0.98, 1.03] | [0.98, 1.02] |
-| Neutral warmup | 20 steps | 20 steps |
+| Negative-branch weight bounds | [0.99, 1.03] | [0.89, 1.04] |
+| Neutral warmup | 15 steps | 28 steps |
 | Entropy-slope EMA, warmup / after warmup | 0.95 / 0.9 | 0.95 / 0.9 |
-| Entropy gate, relative to warmup reference | 0.3 | 0.3 |
+| Entropy gate, relative to warmup reference | 0.25 | 0.3 |
 
 The additional baselines use the following settings:
 

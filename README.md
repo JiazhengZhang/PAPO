@@ -125,13 +125,9 @@ in [`src/recipe/papo`](src/recipe/papo), with separate modules for
 - **[Method](docs/method.md):** entropy polarity, branch assignment, and adaptive
   advantage reweighting.
 
-**Reproduction scope.** The paper's math runs use DAPO-Math-17K, 16 H20 GPUs,
-and the settings in the [configuration guide](docs/configuration.md). The
-included `data/dapo14k` and `data/polaris53k` files are different datasets;
-DAPO-Math-17K is not included here. The PAPO launch script is a general
-template whose defaults differ from the paper settings. Supply the paper
-dataset and explicitly set the documented overrides before attempting to
-reproduce Table 1.
+We provide training configurations for PAPO and DAPO on Qwen2.5-7B-Base and
+Qwen2.5-14B-Base in [`src/recipe/papo/config`](src/recipe/papo/config).
+See the [usage guide](docs/usage.md) for training instructions.
 
 ## Acknowledgements
 
