@@ -53,6 +53,10 @@ training prompt, and a maximum completion length of 8,192 tokens.
 | Entropy-slope EMA, warmup / after warmup | 0.95 / 0.9 | 0.95 / 0.9 |
 | Entropy gate, relative to warmup reference | 0.25 | 0.3 |
 
+**Warmup tip.** Check `entropy_mask/adaptive/s_ref` after warmup. A zero or
+positive reference slope can distort the controller's response to entropy decay.
+If this happens, adjust `adaptive.warmup` to end while entropy is steadily declining.
+
 The additional baselines use the following settings:
 
 | Baseline | Settings |
