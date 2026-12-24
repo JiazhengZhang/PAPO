@@ -125,9 +125,10 @@ in [`src/recipe/papo`](src/recipe/papo), with separate modules for
 - **[Method](docs/method.md):** entropy polarity, branch assignment, and adaptive
   advantage reweighting.
 
-We provide training configurations for PAPO and DAPO on Qwen2.5-7B-Base and
-Qwen2.5-14B-Base in [`src/recipe/papo/config`](src/recipe/papo/config).
-See the [usage guide](docs/usage.md) for training instructions.
+For math training, we use the 14,116 problems in the English subset of
+[Open R1's DAPO-Math-17k-Processed](https://huggingface.co/datasets/open-r1/DAPO-Math-17k-Processed).
+The [training configurations](src/recipe/papo/config) cover PAPO and DAPO on
+Qwen2.5-7B-Base and Qwen2.5-14B-Base.
 
 ## Acknowledgements
 

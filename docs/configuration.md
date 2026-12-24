@@ -9,7 +9,7 @@ from these settings.
 | Setting | Paper |
 | --- | --- |
 | Backbones | Qwen2.5-7B-Base; Qwen2.5-14B-Base |
-| Training data | DAPO-Math-17K (14,116 English problems) |
+| Training data | English subset of [Open R1's DAPO-Math-17k-Processed](https://huggingface.co/datasets/open-r1/DAPO-Math-17k-Processed) ([14,116 problems](../data/dapo14k/train_processed.parquet)) |
 | Hardware | 16 × H20 GPUs |
 | Training epochs | 12 |
 | Learning rate | 1e-6 |
